@@ -1,0 +1,2 @@
+"use client";
+export default function AlternativeSlots({slots,onSelect}:{slots:any[];onSelect:(s:any)=>void}){if(!slots?.length)return <p>No alternatives available in working hours.</p>;return <div><b>Alternative slots</b>{slots.map((s,i)=><button className="btn secondary" style={{display:"block",marginTop:8}} key={i} onClick={()=>onSelect(s)}>{new Date(s.start).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})} – {new Date(s.end).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</button>)}</div>}
