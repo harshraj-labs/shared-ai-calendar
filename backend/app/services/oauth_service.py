@@ -15,7 +15,7 @@ def create_flow(state=None):
         "token_uri": "https://oauth2.googleapis.com/token",
         "redirect_uris": [settings.google_redirect_uri]
     }}
-    flow = Flow.from_client_config(config, scopes=settings.google_scope_list, state=state)
+    flow = Flow.from_client_config(config, scopes=settings.google_scope_list, state=state, autogenerate_code_verifier = True)
     flow.redirect_uri = settings.google_redirect_uri
     return flow
 

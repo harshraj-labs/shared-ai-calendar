@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     google_client_secret: str = ""
     google_redirect_uri: str = "http://localhost:8000/auth/callback"
     google_calendar_id: str = "primary"
-    google_scopes: str = "openid email profile https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.readonly"
+    google_scopes: str = "openid https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.readonly"
     token_encryption_key: str = ""
     mcp_user_tokens: str = "{}"
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
