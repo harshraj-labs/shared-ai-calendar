@@ -27,22 +27,21 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+app.add_middleware(MCPBearerMiddleware)
+
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=settings.session_secret,
+    https_only=True,
+    same_site="none",
+    session_cookie="calendar_session",
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
-)
-
-app.add_middleware(MCPBearerMiddleware)
-
-app.add_middleware(
-    SessionMiddleware,
-    secret_key=settings.session_secret,
-    https_only=settings.cookie_secure,
-    same_site="lax",
-    session_cookie="calendar_session",
 )
 
 for router in (health.router, auth.router, events.router, conflicts.router, slots.router):
