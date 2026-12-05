@@ -170,15 +170,6 @@ async def delete_event(event_id: str) -> dict:
 
 
 # Mount MCP endpoint
-mcp_app = mcp.streamable_http_app(
-    transport_security=TransportSecuritySettings(
-        allowed_hosts=[
-            "shared-ai-calendar-api.onrender.com",
-            "shared-ai-calendar-api.onrender.com:*",
-            "localhost:*",
-            "127.0.0.1:*",
-        ]
-    )
-)
+mcp_app = mcp.streamable_http_app()
 app.mount("/mcp", mcp_app)
 app.add_middleware(MCPRedirectFix)
