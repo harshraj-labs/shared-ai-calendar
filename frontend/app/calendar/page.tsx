@@ -17,10 +17,19 @@ type ModalState = {
   end?: Date;
 };
 
+const emptyDraft: FormValue = {
+  summary: "",
+  start: "",
+  end: "",
+  timezone: "Asia/Kolkata",
+  description: "",
+};
+
 export default function CalendarPage() {
   const [email, setEmail] = useState("");
   const [events, setEvents] = useState<CalendarEvent[]>([]);
   const [modal, setModal] = useState<ModalState | null>(null);
+  const [draft, setDraft] = useState<FormValue>(emptyDraft);
   const [error, setError] = useState<any>(null);
   const [message, setMessage] = useState("");
 
@@ -37,7 +46,6 @@ export default function CalendarPage() {
     async function initialize() {
       try {
         const user = await api.me();
-
         if (!active) return;
 
         setEmail(user.email);
@@ -66,6 +74,28 @@ export default function CalendarPage() {
     setError(null);
     setMessage("");
     setModal(value);
+
+    if (value.event) {
+      setDraft({
+        summary: value.event.summary,
+        start: localInput(value.event.start),
+        end: localInput(value.event.end),
+        timezone: value.event.timezone || "Asia/Kolkata",
+        description: value.event.description || "",
+      });
+    } else if (value.start) {
+      setDraft({
+        ...emptyDraft,
+        start: localInput(value.start.toISOString()),
+        end: localInput(
+          (value.end ||
+            new Date(value.start.getTime() + 60 * 60 * 1000)
+          ).toISOString()
+        ),
+      });
+    } else {
+      setDraft(emptyDraft);
+    }
   }
 
   function closeModal() {
@@ -104,28 +134,27 @@ export default function CalendarPage() {
           return;
         }
       } catch {
-        // The error wasn't a JSON conflict response.
+        // Not a JSON conflict response.
       }
 
       setError({ message: err.message || "Something went wrong." });
     }
   }
 
-  async function chooseAlternative(slot: any) {
-    if (!modal) return;
-
-    await save({
-      summary: modal.event?.summary || "New event",
-      description: modal.event?.description || "",
-      timezone: slot.timezone || "Asia/Kolkata",
+  function chooseAlternative(slot: any) {
+    // Preserve the title and description. Change only the time.
+    setDraft((current) => ({
+      ...current,
       start: localInput(slot.start),
       end: localInput(slot.end),
-    });
+      timezone: slot.timezone || current.timezone,
+    }));
+
+    setError(null);
   }
 
   async function remove() {
     if (!modal?.event) return;
-
     if (!confirm("Delete this event?")) return;
 
     try {
@@ -137,25 +166,6 @@ export default function CalendarPage() {
       setError({ message: err.message || "Could not delete event." });
     }
   }
-
-  const modalInitial: Partial<FormValue> | undefined = modal
-    ? modal.event
-      ? {
-          summary: modal.event.summary,
-          start: localInput(modal.event.start),
-          end: localInput(modal.event.end),
-          timezone: modal.event.timezone || "Asia/Kolkata",
-          description: modal.event.description || "",
-        }
-      : modal.start
-        ? {
-            start: localInput(modal.start.toISOString()),
-            end: localInput(
-              (modal.end || new Date(modal.start.getTime() + 60 * 60 * 1000)).toISOString()
-            ),
-          }
-        : undefined
-    : undefined;
 
   return (
     <main className="page">
@@ -174,10 +184,7 @@ export default function CalendarPage() {
         </div>
 
         <div className="row">
-          <button
-            className="btn secondary"
-            onClick={() => load()}
-          >
+          <button className="btn secondary" onClick={() => load()}>
             Refresh
           </button>
 
@@ -207,11 +214,13 @@ export default function CalendarPage() {
         <>
           <EventModal
             key={modal.event?.id || "new-event"}
-            initial={modalInitial}
+            value={draft}
+            onChange={setDraft}
             onSubmit={save}
             onCancel={closeModal}
             error={error}
             onSelectAlternative={chooseAlternative}
+            isEditing={Boolean(modal.event)}
           />
 
           {modal.event && (

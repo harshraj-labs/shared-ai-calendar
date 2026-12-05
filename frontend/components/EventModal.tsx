@@ -7,19 +7,23 @@ import ConflictAlert from "./ConflictAlert";
 export type { FormValue } from "./EventForm";
 
 type EventModalProps = {
-  initial?: Partial<FormValue>;
+  value: FormValue;
+  onChange: (value: FormValue) => void;
   onSubmit: (value: FormValue) => Promise<void>;
   onCancel: () => void;
   error?: any;
   onSelectAlternative: (slot: any) => void;
+  isEditing: boolean;
 };
 
 export default function EventModal({
-  initial,
+  value,
+  onChange,
   onSubmit,
   onCancel,
   error,
   onSelectAlternative,
+  isEditing,
 }: EventModalProps) {
   return (
     <div
@@ -41,7 +45,7 @@ export default function EventModal({
           overflowY: "auto",
         }}
       >
-        <h2>{initial ? "Edit event" : "Create event"}</h2>
+        <h2>{isEditing ? "Edit event" : "Create event"}</h2>
 
         {error?.conflict !== undefined && (
           <ConflictAlert
@@ -57,7 +61,8 @@ export default function EventModal({
         )}
 
         <EventForm
-          initial={initial}
+          value={value}
+          onChange={onChange}
           onSubmit={onSubmit}
           onCancel={onCancel}
         />
