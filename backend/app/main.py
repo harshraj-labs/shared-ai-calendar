@@ -21,14 +21,33 @@ async def lifespan(app: FastAPI):
     close_database()
 
 
+class MCPRedirectFix:
+    """Normalize /mcp to /mcp/ before Starlette routing."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and scope["path"] == "/mcp":
+            scope = {
+                **scope,
+                "path": "/mcp/",
+                "raw_path": b"/mcp/",
+            }
+
+        await self.app(scope, receive, send)
+
+
 app = FastAPI(
     title="Shared AI Calendar API",
     version="1.0.0",
     lifespan=lifespan,
 )
 
+# Authentication middleware
 app.add_middleware(MCPBearerMiddleware)
 
+# Session middleware
 app.add_middleware(
     SessionMiddleware,
     secret_key=settings.session_secret,
@@ -36,6 +55,8 @@ app.add_middleware(
     same_site="none",
     session_cookie="calendar_session",
 )
+
+# CORS middleware
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
@@ -44,7 +65,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-for router in (health.router, auth.router, events.router, conflicts.router, slots.router):
+# API routers
+for router in (
+    health.router,
+    auth.router,
+    events.router,
+    conflicts.router,
+    slots.router,
+):
     app.include_router(router)
 
 
@@ -57,6 +85,7 @@ def root():
     }
 
 
+# MCP server
 mcp = FastMCP(
     "Shared Calendar",
     stateless_http=True,
@@ -117,7 +146,6 @@ async def update_event(
 ) -> dict:
     """Update an event by ID. Checks for scheduling conflicts before updating."""
     email = _email()
-
     payload = {"timezone": timezone}
 
     if summary is not None:
@@ -142,4 +170,7 @@ async def delete_event(event_id: str) -> dict:
     return await event_service.delete_event(email, event_id)
 
 
-app.mount("/mcp", mcp.streamable_http_app())
+# Mount MCP endpoint
+mcp_app = mcp.streamable_http_app()
+app.mount("/mcp", mcp_app)
+app.add_middleware(MCPRedirectFix)
