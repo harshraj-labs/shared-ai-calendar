@@ -90,6 +90,15 @@ mcp = FastMCP(
     stateless_http=True,
     json_response=True,
     streamable_http_path="/",
+    transport_security=TransportSecuritySettings(
+        enable_dns_rebinding_protection=True,
+        allowed_hosts=[
+            "shared-ai-calendar-api.onrender.com",
+            "shared-ai-calendar-api.onrender.com:*",
+            "localhost:*",
+            "127.0.0.1:*",
+        ],
+    ),
 )
 
 
