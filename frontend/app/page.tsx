@@ -1,2 +1,2 @@
-const API=process.env.NEXT_PUBLIC_API_BASE_URL||"http://localhost:8000";
+const API=process.env.NEXT_PUBLIC_API_BASE_URL || "https://shared-ai-calendar-api.onrender.com";
 export default function Home(){return <main className="page"><section className="panel"><h1>Shared AI Calendar</h1><p>Multi-user calendar with conflict detection and AI tool integration.</p><a className="btn" href={`${API}/auth/google`}>Continue with Google</a><p><small>Use a Google account that has edit access to the shared calendar.</small></p></section></main>}
