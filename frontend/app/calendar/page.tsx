@@ -180,7 +180,7 @@ export default function CalendarPage() {
       <div className="header">
         <div>
           <h1>Shared calendar</h1>
-          <p>External changes refresh automatically.</p>
+          <p>External changes refresh automatically. Working Hours: 9AM - 6PM</p>
         </div>
 
         <div className="row">
