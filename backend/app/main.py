@@ -1,7 +1,6 @@
-
 from contextlib import asynccontextmanager
 from datetime import datetime
-
+from mcp.server.transport_security import TransportSecuritySettings
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.sessions import SessionMiddleware
@@ -171,6 +170,15 @@ async def delete_event(event_id: str) -> dict:
 
 
 # Mount MCP endpoint
-mcp_app = mcp.streamable_http_app()
+mcp_app = mcp.streamable_http_app(
+    transport_security=TransportSecuritySettings(
+        allowed_hosts=[
+            "shared-ai-calendar-api.onrender.com",
+            "shared-ai-calendar-api.onrender.com:*",
+            "localhost:*",
+            "127.0.0.1:*",
+        ]
+    )
+)
 app.mount("/mcp", mcp_app)
 app.add_middleware(MCPRedirectFix)
