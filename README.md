@@ -11,6 +11,7 @@
 **Backend API:** https://shared-ai-calendar-api.onrender.com/  
 **API Documentation:** https://shared-ai-calendar-api.onrender.com/docs  
 **MCP Endpoint:** https://shared-ai-calendar-api.onrender.com/mcp/
+**Demo Video:** https://youtu.be/_rNyHHsrYjw
 
 ---
 
